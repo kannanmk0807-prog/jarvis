@@ -3,218 +3,389 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1720">
+<meta name="theme-color" content="#020a1e">
 <title>Jarvis</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <style>
-  :root { --bg:#0f1720; --card:#18222d; --line:#263444; --fg:#e8eef5; --mut:#8aa0b5; --acc:#38bdf8; --ok:#34d399; --warn:#fbbf24; }
-  * { box-sizing: border-box; }
-  html, body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif; }
-  body { padding:12px 16px calc(12px + env(safe-area-inset-bottom)); max-width:640px; margin:0 auto; display:flex; flex-direction:column; min-height:100dvh; gap:10px; }
-  header { display:flex; align-items:center; gap:10px; }
-  header h1 { font-size:20px; margin:0; flex:1; }
-  .dot { width:10px; height:10px; border-radius:50%; background:var(--mut); }
-  .dot.on { background:var(--ok); } .dot.bad { background:#f87171; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; }
-  #log { flex:1; min-height:180px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
-  .msg { padding:8px 12px; border-radius:12px; max-width:88%; white-space:pre-wrap; word-wrap:break-word; }
-  .me { align-self:flex-end; background:#0c4a6e; }
-  .jv { align-self:flex-start; background:#1f2d3b; border:1px solid var(--line); }
-  .jv.prompt { border-color:var(--warn); }
-  .row { display:flex; gap:8px; }
-  input[type=text], input[type=password], select { flex:1; min-width:0; background:#0d1520; color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:11px 12px; font-size:16px; }
-  button { background:#1f2d3b; color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:11px 14px; font-size:15px; cursor:pointer; }
-  button.primary { background:var(--acc); color:#04202e; border-color:var(--acc); font-weight:600; }
-  button.mic { width:52px; font-size:22px; padding:0; }
-  button.mic.live { background:#dc2626; border-color:#dc2626; }
-  .chips { display:flex; gap:6px; flex-wrap:wrap; }
-  .chips button { padding:7px 11px; font-size:14px; border-radius:999px; }
-  details summary { cursor:pointer; color:var(--mut); }
-  label { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0; }
-  .hint { color:var(--mut); font-size:13px; }
+:root{--bg:#020a1e;--card:rgba(6,26,64,.66);--line:rgba(40,170,255,.5);--fg:#e8f6ff;--mut:#7fb4d6;--acc:#19d3ff;--ok:#27e06a;--warn:#fbbf24;--red:#ff4d5e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:radial-gradient(900px 520px at 50% -8%,#0b3074 0%,var(--bg) 62%) fixed;color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,Roboto,"Noto Sans Tamil",sans-serif}
+body{padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;flex-direction:column;height:100dvh;gap:8px;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(25,211,255,.05) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(25,211,255,.04) 1px,transparent 1px) 0 0/34px 100%}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(90,190,255,.05) 0 1px,transparent 1px 3px)}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;z-index:1}
+header h1{flex:1;margin:0;font-size:20px;letter-spacing:7px;color:#dff8ff;text-shadow:0 0 14px var(--acc);font-weight:600}
+header small{display:block;font-size:10px;letter-spacing:3px;color:var(--mut)}
+.dot{width:10px;height:10px;border-radius:50%;background:#555;box-shadow:0 0 8px #555}.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.bad{background:var(--red);box-shadow:0 0 10px var(--red)}
+.ibtn{background:var(--card);border:1px solid var(--line);color:var(--acc);border-radius:10px;width:38px;height:38px;font-size:18px}
+.tabs{display:flex;gap:6px;z-index:1}
+.tabs button{flex:1;padding:9px 0;background:var(--card);border:1px solid var(--line);color:var(--mut);letter-spacing:3px;font-size:12px;border-radius:2px 12px 2px 12px}
+.tabs button.on{color:#021;background:var(--acc);box-shadow:0 0 16px var(--acc);font-weight:700}
+.view{flex:1;min-height:0;display:none;flex-direction:column;gap:8px;z-index:1}.view.on{display:flex}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:4px 16px 4px 16px;padding:10px;backdrop-filter:blur(4px);box-shadow:0 0 18px rgba(25,211,255,.12) inset}
+.card::before,.card::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--acc);opacity:.9}
+.card::before{top:-1px;left:-1px;border-right:0;border-bottom:0}.card::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.card h2{margin:0 0 8px;font-size:11px;letter-spacing:4px;color:var(--acc);font-weight:600}
+/* orb */
+.orbwrap{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0}
+.orb{width:104px;height:104px;border-radius:50%;border:2px solid var(--acc);position:relative;background:radial-gradient(circle at 50% 40%,#37e3ff 0%,#0a5ca8 45%,#031a3d 78%);box-shadow:0 0 28px var(--acc),0 0 60px rgba(25,211,255,.35) inset;color:#fff;font-size:34px;display:grid;place-items:center}
+.orb::before,.orb::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:1px dashed rgba(25,211,255,.6);animation:spin 14s linear infinite}
+.orb::after{inset:-24px;border-style:dotted;animation-duration:22s;animation-direction:reverse;opacity:.6}
+.orb.live{animation:pulse 1.1s ease-in-out infinite;background:radial-gradient(circle at 50% 40%,#9dffb8,#0a8a4a 50%,#032a1a);border-color:var(--ok);box-shadow:0 0 34px var(--ok)}
+.orb.talk{animation:pulse .7s ease-in-out infinite;background:radial-gradient(circle at 50% 40%,#ffe9a0,#c07a08 50%,#2a1a03);border-color:var(--warn);box-shadow:0 0 34px var(--warn)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.08)}}
+.state{font-size:10px;letter-spacing:4px;color:var(--mut)}
+/* chat */
+#log{flex:1;min-height:60px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px}
+.msg{padding:8px 10px;border-radius:4px 12px 4px 12px;max-width:92%;white-space:pre-wrap;word-break:break-word;border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:rgba(25,211,255,.16)}.msg.jv{align-self:flex-start;background:rgba(5,20,50,.8)}
+.msg.prompt{border-color:var(--warn);box-shadow:0 0 12px rgba(251,191,36,.3)}
+.links{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.lk{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:5px 7px;background:rgba(25,211,255,.07)}
+.lk span{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bfeaff}
+.lk button,.act button{background:rgba(25,211,255,.18);border:1px solid var(--acc);color:#dff8ff;border-radius:8px;padding:5px 9px;font-size:12px}
+.act{display:flex;gap:8px;margin-top:8px}.act .ok{border-color:var(--ok);color:var(--ok)}.act .no{border-color:var(--red);color:var(--red)}
+.row{display:flex;gap:6px}
+input[type=text],input[type=password],select{flex:1;background:rgba(2,12,34,.85);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:10px;font-size:15px;min-width:0}
+.primary{background:var(--acc);color:#021;border:0;border-radius:10px;padding:0 16px;font-weight:700;font-size:16px;box-shadow:0 0 14px var(--acc)}
+/* buttons grid */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.grid button,.chips button{background:rgba(25,211,255,.1);border:1px solid var(--line);color:var(--fg);border-radius:4px 12px 4px 12px;padding:8px 2px;font-size:11px;line-height:1.2}
+.grid button b{display:block;font-size:20px;margin-bottom:2px;font-weight:400}
+.grid button:active,.chips button:active{background:var(--acc);color:#021}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips button{padding:8px 11px;font-size:13px}.warn{border-color:var(--red)!important;color:#ffb3bb!important}
+#ctlview{overflow-y:auto}
+/* screen */
+#scrbox{flex:1;min-height:0;display:grid;place-items:center;background:#000;border:1px solid var(--line);border-radius:4px 14px 4px 14px;overflow:hidden;position:relative}
+#scr{max-width:100%;max-height:100%;touch-action:none;user-select:none;-webkit-user-select:none;display:block}
+#scrmsg{position:absolute;color:var(--mut);font-size:13px;text-align:center;padding:20px;pointer-events:none}
+#scrhint{font-size:11px;color:var(--mut);text-align:center;letter-spacing:1px}
+.keys{display:flex;gap:5px;flex-wrap:wrap}.keys button{flex:1;min-width:48px;background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 2px;font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(2,10,30,.97);z-index:10;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:24px;max-width:560px;margin:0 auto}
+#settings{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
+.fi{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--fg);padding:8px 4px;font-size:13px}
+#camVid,#camImg{width:100%;border-radius:8px;margin-top:8px}
 </style>
 </head>
 <body>
 <header>
   <div class="dot" id="dot"></div>
-  <h1>🤖 Jarvis</h1>
-  <button id="btnSettings">⚙️</button>
+  <h1><span id="nm">JARVIS</span><small id="sub">HOLOGRAM LINK</small></h1>
+  <button class="ibtn" id="btnSettings">⚙</button>
 </header>
 
-<!-- connection setup: URL + key phone-laye save aagum, GitHub-la illa -->
-<div class="card" id="setup" hidden>
-  <b>Mudhal dhadava setup</b>
-  <p class="hint">Worker URL-um key-um intha phone-la mattum save aagum (GitHub-la podaadhinga).</p>
-  <div class="row"><input type="text" id="inUrl" placeholder="https://jarvis-worker.xxx.workers.dev"></div>
-  <div class="row" style="margin-top:8px"><input type="password" id="inKey" placeholder="jarvis_key"></div>
-  <div class="row" style="margin-top:8px"><button class="primary" id="btnSave">Save</button></div>
+<div class="card" id="settingsCard" hidden>
+  <h2>SETTINGS</h2>
+  <div id="settings">
+    <label>Mic source (PC)</label><select id="sMic"><option value="phone">Phone mic</option><option value="pc">PC mic</option></select>
+    <label>Bathil eppadi</label><select id="sReply"><option value="both">PC + Phone</option><option value="phone">Phone mattum</option><option value="pc">PC mattum</option></select>
+    <label>Mic language</label><select id="sLang"><option value="ta-IN">தமிழ்</option><option value="en-IN">English</option></select>
+    
+    <label>Adutha step kelu</label><input type="checkbox" id="sAsk">
+  </div>
+  <div class="row" style="margin-top:10px"><button class="ibtn" style="width:auto;padding:0 12px;color:var(--red)" id="btnReset">Reset URL/key</button></div>
 </div>
 
-<div class="card" id="settings" hidden>
-  <label>Toy (character)
-    <select id="sToy"><option value="full">Fulla (nadula)</option><option value="side">Orama</option><option value="off">Off</option></select></label>
-  <label>Mic
-    <select id="sMic"><option value="phone">Phone mic</option><option value="pc">PC mic (epovum kekkum)</option></select></label>
-  <label>Jarvis reply epdi
-    <select id="sReply"><option value="both">PC + Phone</option><option value="pc">PC speaker mattum</option><option value="phone">Phone mattum</option></select></label>
-  <label>Adutha step kelu <input type="checkbox" id="sAsk"></label>
-  <label>Phone mic: thodarndhu kelu <input type="checkbox" id="sCont"></label>
-  <label>Phone mic language
-    <select id="sLang"><option value="ta-IN">Tamil</option><option value="en-IN">English</option></select></label>
-  <div class="row"><button id="btnReset">Connection maathu</button></div>
+<div class="tabs">
+  <button data-v="talk" class="on">TALK</button><button data-v="ctl">CONTROL</button><button data-v="scr">SCREEN</button><button data-v="tools">TOOLS</button>
 </div>
 
-<div id="log" class="card"></div>
+<!-- TALK -->
+<section class="view on" id="v_talk">
+  <div class="orbwrap"><div class="orb" id="orb">🎤</div><div class="state" id="state">TAP ONCE - ALWAYS LISTENING</div></div>
+  <div id="log" class="card"></div>
+  <div class="row">
+    <input type="text" id="txt" placeholder="Sollunga / type pannunga..." autocomplete="off">
+    <button class="primary" id="btnSend">➤</button>
+  </div>
+</section>
 
-<div class="chips" id="chips">
-  <button data-c="closing report">📊 Report</button>
-  <button data-c="daily brief">☀️ Brief</button>
-  <button data-c="stock">📦 Stock</button>
-  <button data-c="backup">💾 Backup</button>
-  <button data-c="cleanup">🧹 Cleanup</button>
-  <button data-c="self test">🧪 Self-test</button>
-</div>
+<!-- CONTROL -->
+<section class="view" id="ctlview">
+  <div class="card"><h2>APPS</h2><div class="grid" id="apps">
+    <button data-c="open chrome"><b>🌐</b>Chrome</button><button data-c="open photoshop"><b>🎨</b>Photoshop</button>
+    <button data-c="open premiere"><b>🎬</b>Premiere</button><button data-c="open after effects"><b>✨</b>After FX</button>
+    <button data-c="open capcut"><b>✂️</b>CapCut</button><button data-c="open whatsapp"><b>💬</b>WhatsApp</button>
+    <button data-c="open file explorer"><b>📁</b>Files</button><button data-c="paattu podu"><b>🎵</b>Music</button>
+  </div></div>
+  <div class="card"><h2>PC CONTROL</h2><div class="grid" id="ctl">
+    <button data-c="close"><b>❌</b>Close</button><button data-c="stop"><b>🔇</b>Stop pesu</button>
+    <button data-c="screenshot"><b>📸</b>Screenshot</button><button data-c="show desktop"><b>🖥</b>Desktop</button>
+    <button data-c="volume up"><b>🔊</b>Vol +</button><button data-c="volume down"><b>🔉</b>Vol -</button>
+    <button data-c="volume mute"><b>🔈</b>Mute</button><button data-c="play pause"><b>⏯</b>Play</button>
+    <button data-c="next song"><b>⏭</b>Next</button><button data-c="cpu"><b>📈</b>PC status</button>
+    <button data-c="lock"><b>🔒</b>Lock</button>
+    <button data-c="sleep" data-confirm="PC-ah sleep-ku anuppanuma?"><b>🌙</b>Sleep</button>
+  </div></div>
+  <div class="card"><h2>KS DESIGNS</h2><div class="chips" id="chips">
+    <button data-c="closing report">📊 Report</button><button data-c="daily brief">☀️ Brief</button><button data-c="stock">📦 Stock</button>
+    <button data-c="backup">💾 Backup</button><button data-c="cleanup">🧹 Cleanup</button><button data-c="self test">🧪 Self-test</button>
+    <button data-c="shutdown" class="warn" data-confirm="PC-ah shutdown pannanuma? (15 sec-la)">⏻ Shutdown</button>
+  </div></div>
+</section>
 
-<div class="row">
-  <button class="mic" id="btnMic" title="Pesu">🎤</button>
-  <input type="text" id="txt" placeholder="Jarvis-kitta sollunga / type pannunga..." autocomplete="off">
-  <button class="primary" id="btnSend">➤</button>
+<!-- SCREEN -->
+<section class="view" id="v_scr">
+  <div id="scrbox"><img id="scr" alt=""><div id="scrmsg">PC screen connect aagudhu...</div></div>
+  <div id="scrhint">TAP = click · LONG PRESS = right click · 2 TAP = double · SWIPE = scroll</div>
+  <div class="keys">
+    <button data-k="enter">⏎</button><button data-k="backspace">⌫</button><button data-k="esc">Esc</button><button data-k="tab">Tab</button>
+    <button data-k="up">▲</button><button data-k="down">▼</button><button data-k="left">◀</button><button data-k="right">▶</button>
+  </div>
+  <div class="row"><input type="text" id="scrTxt" placeholder="PC-la type pannanum..." autocomplete="off"><button class="primary" id="scrSend">⌨</button></div>
+</section>
+
+<!-- TOOLS -->
+<section class="view" id="v_tools">
+  <div class="card"><h2>FULL ACCESS</h2>
+    <label class="row" style="align-items:center;gap:10px"><input type="checkbox" id="fullChk"><b id="fullTxt">OFF</b></label>
+    <div id="fullNote" style="font-size:12px;color:var(--mut);margin-top:4px">OFF-na screen, files, camera ellam block.</div></div>
+  <div class="card"><h2>LIVE CAMERA</h2>
+    <div class="row"><button class="primary" id="camPc">PC CAM</button><button class="primary" id="camPh">PHONE CAM</button><button class="ibtn" id="camOff" style="width:auto;padding:0 12px">STOP</button></div>
+    <img id="camImg" alt="" hidden><video id="camVid" playsinline muted hidden></video></div>
+  <div class="card" style="flex:1;min-height:0;overflow:auto"><h2>FILE TRANSFER</h2>
+    <div class="row"><input type="text" id="fpath" placeholder="PC path (kaali = drives)"><button class="primary" id="fgo">GO</button></div>
+    <div class="row" style="margin-top:6px"><button class="ibtn" id="fup" style="width:auto;padding:0 12px">⬆ PHONE → PC</button><input type="file" id="fin" hidden></div>
+    <div id="flist"></div></div>
+</section>
+
+<div class="overlay" id="setup" hidden>
+  <h2 style="color:var(--acc);letter-spacing:5px;margin:0">JARVIS SETUP</h2>
+  <input type="text" id="inUrl" placeholder="Worker URL (https://jarvis.xxx.workers.dev)">
+  <input type="password" id="inKey" placeholder="jarvis_key">
+  <button class="primary" style="padding:12px" id="btnSave">Connect</button>
+  <div style="font-size:12px;color:var(--mut)">Mudhal dhadava mattum. Indha phone-la mattum save aagum.</div>
 </div>
 
 <script>
 "use strict";
-const $ = (id) => document.getElementById(id);
-const LS = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } },
-             set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let URLB=LS.get("jv_url",""),KEY=LS.get("jv_key","");
+let settings={mic_source:"phone",reply_on:"both",ask_next:true,name:"Jarvis"};
+let ws=null,wsOk=false,wsTries=0,lastReplyTs=0,fastUntil=0,rec=null,recLive=false,curAudio=null,view="talk",pcOnline=null;
 
-let URLB = LS.get("jv_url", ""), KEY = LS.get("jv_key", "");
-let settings = { toy_mode: "side", mic_source: "phone", reply_on: "both", ask_next: true };
-let lastReplyTs = 0, fastUntil = 0, rec = null, recLive = false;
-let ws = null, wsOk = false, wsTries = 0;
+async function api(method,path,body){
+  const r=await fetch(URLB.replace(/\/$/,"")+path,{method,headers:{"X-Key":KEY,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error(r.status);return r.json();
+}
+function setDot(s){$("dot").className="dot "+s}
+function setOrb(c,t){$("orb").className="orb "+(c||"");$("state").textContent=t}
+function idleOrb(){setOrb("",recLive?"LISTENING...":"TAP TO SPEAK");if(recLive)$("orb").classList.add("live")}
 
-// ---------- API
-async function api(method, path, body) {
-  const r = await fetch(URLB.replace(/\/$/, "") + path, {
-    method, headers: { "X-Key": KEY, "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined });
-  if (!r.ok) throw new Error(r.status);
-  return r.json();
-}
-function addMsg(text, cls) {
-  const d = document.createElement("div");
-  d.className = "msg " + cls; d.textContent = text;
-  $("log").appendChild(d); $("log").scrollTop = 1e9;
-  return d;
-}
-function setDot(state) { $("dot").className = "dot " + state; }
-
-// ---------- send
-async function send(text) {
-  text = (text || "").trim(); if (!text) return;
-  addMsg(text, "me"); $("txt").value = "";
-  fastUntil = Date.now() + 90000;                 // WS illana mattum fast poll
-  if (wsOk) { try { ws.send(JSON.stringify({ type: "cmd", text })); return; } catch (e) {} }
-  try { await api("POST", "/cmd", { text }); setDot("on"); }
-  catch (e) { setDot("bad"); addMsg("Worker-ku anuppa mudiyala (" + e.message + "). URL / key paarunga.", "jv"); }
+/* ---------- chat rendering */
+function addMsg(text,cls,opt){
+  opt=opt||{};const d=document.createElement("div");d.className="msg "+cls;
+  const t=document.createElement("div");t.textContent=text;d.appendChild(t);
+  if(opt.links&&opt.links.length){
+    const w=document.createElement("div");w.className="links";
+    opt.links.forEach(l=>{const r=document.createElement("div");r.className="lk";
+      const s=document.createElement("span");s.textContent=l.t||l.u;r.appendChild(s);
+      const pc=document.createElement("button");pc.textContent="💻 PC";pc.onclick=()=>{sendRaw("__openurl__ "+l.u);pc.textContent="✓"};
+      const ph=document.createElement("button");ph.textContent="📱";ph.onclick=()=>window.open(l.u,"_blank","noopener");
+      r.append(s,pc,ph);w.appendChild(r)});d.appendChild(w);
+  }
+  if(opt.approval){
+    const a=document.createElement("div");a.className="act";
+    const y=document.createElement("button");y.className="ok";y.textContent="✅ Allow";
+    const n=document.createElement("button");n.className="no";n.textContent="❌ Deny";
+    const done=ok=>{sendRaw("__approve__ "+opt.approval+" "+(ok?"yes":"no"));a.remove()};
+    y.onclick=()=>done(true);n.onclick=()=>done(false);a.append(y,n);d.appendChild(a);
+    if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  }
+  $("log").appendChild(d);$("log").scrollTop=1e9;return d;
 }
 
-// ---------- replies
-function speakPhone(t) {
-  if (!["phone", "both"].includes(settings.reply_on) || !("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(t.replace(/[*_`#]/g, ""));
-  u.lang = $("sLang").value; speechSynthesis.cancel(); speechSynthesis.speak(u);
+/* ---------- sending */
+function sendRaw(text){
+  fastUntil=Date.now()+90000;
+  if(wsOk){try{ws.send(JSON.stringify({type:"cmd",text}));return true}catch(e){}}
+  api("POST","/cmd",{text}).then(()=>setDot("on")).catch(()=>setDot("bad"));return false;
 }
-function connectWS() {
-  try {
-    const u = URLB.replace(/\/$/, "").replace(/^http/, "ws") + "/ws?role=phone&k=" + encodeURIComponent(KEY);
-    ws = new WebSocket(u);
-    ws.onopen = () => { wsOk = true; wsTries = 0; setDot("on"); };
-    ws.onmessage = (e) => {
-      if (e.data === "pong") return;
-      let d; try { d = JSON.parse(e.data); } catch (_) { return; }
-      if (d.type === "reply") {
-        if (d.ts && d.ts <= lastReplyTs) return;
-        lastReplyTs = d.ts || Date.now();
-        addMsg(d.text, "jv" + (d.prompt ? " prompt" : "")); speakPhone(d.text);
-        if (d.prompt) $("txt").placeholder = "Code word type pannunga...";
-      } else if (d.type === "settings") { settings = { ...settings, ...d.data }; applySettingsUI(); }
+function send(text,mic,alts){
+  text=(text||"").trim();if(!text)return;
+  addMsg(text,"me");$("txt").value="";stopAudio();
+  sendRaw(mic?"🎤"+[text].concat(alts||[]).join("|||"):text);
+}
+
+/* ---------- reply voice (agent-oda Tamil neural voice) */
+let aq=[],pausedMic=false;
+function stopAudio(){aq=[];if(curAudio){const o=curAudio;curAudio=null;try{o.pause()}catch(e){}}resumeMic();setOrb("",recLive?"LISTENING...":"TAP TO SPEAK");if(recLive)$("orb").classList.add("live")}
+function pauseMic(){if(recLive&&rec&&!pausedMic){pausedMic=true;try{rec.stop()}catch(e){}}}
+function resumeMic(){if(pausedMic){pausedMic=false;if(recLive){try{rec.lang=$("sLang").value;rec.start()}catch(e){}}}}
+function playAudio(b64,first){
+  if(settings.reply_on==="pc")return;
+  if(first){aq=[];if(curAudio){const o=curAudio;curAudio=null;try{o.pause()}catch(e){}}}
+  aq.push(b64);if(!curAudio)nextAudio();
+}
+function nextAudio(){
+  const b=aq.shift();
+  if(!b){curAudio=null;resumeMic();idleOrb();return}
+  try{pauseMic();const a=new Audio("data:audio/mpeg;base64,"+b);curAudio=a;
+    a.onplay=()=>setOrb("talk","SPEAKING...");
+    const done=()=>{if(curAudio===a){curAudio=null;nextAudio()}};
+    a.onended=done;a.onerror=done;a.play().catch(done);}catch(e){curAudio=null;nextAudio()}
+}
+function unlockAudio(){try{const C=window.AudioContext||window.webkitAudioContext;if(C)new C().resume()}catch(e){}document.removeEventListener("pointerdown",unlockAudio)}
+document.addEventListener("pointerdown",unlockAudio);
+
+/* ---------- websocket */
+function onReply(d){
+  if(d.ts&&d.ts<=lastReplyTs)return;lastReplyTs=d.ts||Date.now();
+  addMsg(d.text,"jv"+(d.prompt?" prompt":""),{links:d.links,approval:d.approval});
+  if(d.prompt&&!d.approval)$("txt").placeholder="Code word type pannunga...";
+}
+function connectWS(){
+  try{
+    ws=new WebSocket(URLB.replace(/\/$/,"").replace(/^http/,"ws")+"/ws?role=phone&k="+encodeURIComponent(KEY));
+    ws.onopen=()=>{wsOk=true;wsTries=0;setDot("on");setTimeout(()=>sendRaw("__full__ ?"),600);if(view==="scr")screenOn()};
+    ws.onmessage=e=>{
+      if(e.data==="pong")return;let d;try{d=JSON.parse(e.data)}catch(_){return}
+      if(d.type==="reply")onReply(d);
+      else if(d.type==="audio")playAudio(d.d,d.first);
+      else if(d.type==="frame")onFrame(d);
+      else if(d.type==="cam")$("camImg").src="data:image/jpeg;base64,"+d.d;
+      else if(d.type==="ls")onLs(d);
+      else if(d.type==="file")onFile(d);
+      else if(d.type==="full")onFull(d);
+      else if(d.type==="pc"){pcOnline=d.online;setDot(d.online?"on":"bad");$("sub").textContent=d.online?"PC ONLINE":"PC OFFLINE"}
+      else if(d.type==="settings"){settings={...settings,...d.data};applySettingsUI()}
     };
-    ws.onclose = () => { wsOk = false; wsTries++; setDot("bad"); setTimeout(connectWS, Math.min(30000, 2000 * wsTries)); };
-    ws.onerror = () => { try { ws.close(); } catch (_) {} };
-  } catch (e) { setTimeout(connectWS, 5000); }
+    ws.onclose=()=>{wsOk=false;wsTries++;setDot("bad");setTimeout(connectWS,Math.min(30000,2000*wsTries))};
+    ws.onerror=()=>{try{ws.close()}catch(_){}};
+  }catch(e){setTimeout(connectWS,5000)}
 }
-setInterval(() => { if (ws && ws.readyState === 1) ws.send("ping"); }, 30000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && (!ws || ws.readyState > 1)) connectWS(); });
-
-async function pollReply() {
-  if (wsOk) { setTimeout(pollReply, 15000); return; }     // WebSocket irukkumbodhu HTTP poll skip
-  try {
-    const r = await api("GET", "/reply");
-    setDot("on");
-    if (r.ts > lastReplyTs) {
-      if (lastReplyTs !== 0 || Date.now() - r.ts < 120000) {   // palaya reply-ah thirumba kaattaadhu
-        addMsg(r.text, "jv" + (r.prompt ? " prompt" : ""));
-        speakPhone(r.text);
-        if (r.prompt) $("txt").placeholder = "Code word type pannunga...";
-      }
-      lastReplyTs = r.ts;
-    }
-  } catch (e) { setDot("bad"); }
-  setTimeout(pollReply, Date.now() < fastUntil ? 2000 : 15000);   // request limit-ku safe
+setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},30000);
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){if(view==="scr")sendRaw("__screen__ off")}
+  else{if(!ws||ws.readyState>1)connectWS();if(view==="scr")screenOn()}
+});
+async function pollReply(){
+  if(wsOk){setTimeout(pollReply,15000);return}
+  try{const r=await api("GET","/reply");setDot("on");
+    if(r.ts>lastReplyTs){if(lastReplyTs!==0||Date.now()-r.ts<120000)onReply(r);lastReplyTs=r.ts}
+  }catch(e){setDot("bad")}
+  setTimeout(pollReply,Date.now()<fastUntil?2000:15000);
 }
 
-// ---------- settings
-function applySettingsUI() {
-  $("sToy").value = settings.toy_mode; $("sMic").value = settings.mic_source;
-  $("sReply").value = settings.reply_on; $("sAsk").checked = !!settings.ask_next;
+/* ---------- settings */
+function applySettingsUI(){
+  $("sMic").value=settings.mic_source;$("sReply").value=settings.reply_on;$("sAsk").checked=!!settings.ask_next;
+  const n=(settings.name||"Jarvis");$("nm").textContent=n.toUpperCase();document.title=n;
 }
-async function pushSettings() {
-  settings = { toy_mode: $("sToy").value, mic_source: $("sMic").value,
-               reply_on: $("sReply").value, ask_next: $("sAsk").checked };
-  if (wsOk) { try { ws.send(JSON.stringify({ type: "settings", data: settings })); return; } catch (e) {} }
-  try { await api("PUT", "/settings", settings); } catch (e) { setDot("bad"); }
+function pushSettings(){
+  settings={...settings,mic_source:$("sMic").value,reply_on:$("sReply").value,ask_next:$("sAsk").checked};
+  const data={mic_source:settings.mic_source,reply_on:settings.reply_on,ask_next:settings.ask_next};
+  if(wsOk){try{ws.send(JSON.stringify({type:"settings",data}));return}catch(e){}}
+  api("PUT","/settings",data).catch(()=>setDot("bad"));
 }
-async function pullSettings() {
-  try { const s = await api("GET", "/settings"); if (s && s.toy_mode) { settings = { ...settings, ...s }; applySettingsUI(); } } catch (e) {}
-}
+async function pullSettings(){try{const s=await api("GET","/settings");if(s&&s.mic_source){settings={...settings,...s};applySettingsUI()}}catch(e){}}
 
-// ---------- phone mic (Chrome Android: Web Speech API)
-function setupMic() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { $("btnMic").disabled = true; $("btnMic").title = "Indha browser-la voice illa - Chrome use pannunga"; return; }
-  rec = new SR(); rec.interimResults = false; rec.continuous = false;
-  rec.onresult = (e) => { send(e.results[e.results.length - 1][0].transcript); };
-  rec.onend = () => {
-    if (recLive && $("sCont").checked) { try { rec.lang = $("sLang").value; rec.start(); } catch (e) {} }
-    else { recLive = false; $("btnMic").classList.remove("live"); }
+/* ---------- phone mic (Chrome Android: Web Speech API) */
+function setupMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$("state").textContent="CHROME-LA MIC VELAI SEIYUM";return}
+  rec=new SR();rec.interimResults=false;rec.continuous=true;rec.maxAlternatives=3;
+  rec.onresult=e=>{
+    const r=e.results[e.results.length-1];if(!r.isFinal&&r.length===0)return;
+    const alts=Array.from(r).map(x=>x.transcript.trim()).filter(Boolean);
+    if(alts.length)send(alts[0],true,alts.slice(1));
   };
-  rec.onerror = (e) => { if (e.error === "not-allowed") { recLive = false; addMsg("Mic permission kudunga boss.", "jv"); } };
-  $("btnMic").onclick = () => {
-    if (recLive) { recLive = false; rec.stop(); $("btnMic").classList.remove("live"); return; }
-    rec.lang = $("sLang").value; recLive = true; $("btnMic").classList.add("live");
-    try { rec.start(); } catch (e) {}
+  rec.onend=()=>{
+    if(pausedMic)return;                                   // Jarvis pesumbodhu mic nikkum, pesi mudinjadhum thaanaa varum
+    if(recLive){setTimeout(()=>{if(recLive&&!pausedMic){try{rec.lang=$("sLang").value;rec.start()}catch(e){}}},250)}
+    else idleOrb();
+  };
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){recLive=false;pausedMic=false;idleOrb();addMsg("Mic permission kudunga boss (Chrome settings).","jv")}};
+  // oru dhadava thottaa pothum: "always listening" - marubadi thotta mic off
+  $("orb").onclick=()=>{
+    if(recLive){recLive=false;pausedMic=false;try{rec.stop()}catch(e){}idleOrb();return}
+    stopAudio();rec.lang=$("sLang").value;recLive=true;try{rec.start()}catch(e){}idleOrb();
   };
 }
 
-// ---------- wiring
-$("btnSend").onclick = () => send($("txt").value);
-$("txt").addEventListener("keydown", (e) => { if (e.key === "Enter") send($("txt").value); });
-document.querySelectorAll("#chips button").forEach((b) => b.onclick = () => send(b.dataset.c));
-$("btnSettings").onclick = () => { $("settings").hidden = !$("settings").hidden; };
-["sToy", "sMic", "sReply", "sAsk"].forEach((id) => $(id).onchange = pushSettings);
-$("sCont").checked = LS.get("jv_cont", "0") === "1"; $("sLang").value = LS.get("jv_lang", "ta-IN");
-$("sCont").onchange = () => LS.set("jv_cont", $("sCont").checked ? "1" : "0");
-$("sLang").onchange = () => LS.set("jv_lang", $("sLang").value);
-$("btnSave").onclick = () => {
-  URLB = $("inUrl").value.trim(); KEY = $("inKey").value.trim();
-  LS.set("jv_url", URLB); LS.set("jv_key", KEY); location.reload();
-};
-$("btnReset").onclick = () => { LS.set("jv_url", ""); LS.set("jv_key", ""); location.reload(); };
+/* ---------- screen */
+let scrPing=null,lastFrame=0,scrTimer=null;
+function screenOn(){sendRaw("__screen__ on");clearInterval(scrPing);scrPing=setInterval(()=>sendRaw("__screen__ ping"),15000);
+  clearInterval(scrTimer);scrTimer=setInterval(()=>{if(view==="scr"&&Date.now()-lastFrame>7000){$("scrmsg").hidden=false;$("scrmsg").textContent=pcOnline===false?"PC offline boss.":"Frame varala... PC agent odudhaa? (pip install pillow)"}},3000)}
+function screenOff(){clearInterval(scrPing);clearInterval(scrTimer);sendRaw("__screen__ off")}
+function onFrame(d){lastFrame=Date.now();$("scr").src="data:image/jpeg;base64,"+d.d;$("scrmsg").hidden=true}
+(function gestures(){
+  const img=$("scr");let st=null,acc=0,lastSend=0,tapT=null,lastTap=0;
+  const fr=t=>{const r=img.getBoundingClientRect();return[Math.min(1,Math.max(0,(t.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(t.clientY-r.top)/r.height))]};
+  img.addEventListener("touchstart",e=>{e.preventDefault();const t=e.touches[0];st={x:t.clientX,y:t.clientY,t:Date.now(),moved:false,ly:t.clientY};acc=0},{passive:false});
+  img.addEventListener("touchmove",e=>{e.preventDefault();if(!st)return;const t=e.touches[0];
+    if(Math.abs(t.clientX-st.x)+Math.abs(t.clientY-st.y)>10)st.moved=true;
+    if(st.moved){acc+=(st.ly-t.clientY);st.ly=t.clientY;
+      if(Math.abs(acc)>=22&&Date.now()-lastSend>110){const n=Math.round(acc/22);acc-=n*22;lastSend=Date.now();const[fx,fy]=fr(t);
+        sendRaw("__scroll__ "+n+" "+fx.toFixed(3)+" "+fy.toFixed(3))}}},{passive:false});
+  img.addEventListener("touchend",e=>{e.preventDefault();if(!st)return;const s=st;st=null;if(s.moved)return;
+    const [fx,fy]=fr({clientX:s.x,clientY:s.y}),p=fx.toFixed(4)+" "+fy.toFixed(4);
+    if(Date.now()-s.t>550){sendRaw("__tap__ "+p+" r");if(navigator.vibrate)navigator.vibrate(30);return}
+    if(tapT&&Date.now()-lastTap<300){clearTimeout(tapT);tapT=null;sendRaw("__tap__ "+p+" d");return}
+    lastTap=Date.now();tapT=setTimeout(()=>{tapT=null;sendRaw("__tap__ "+p+" l")},280)},{passive:false});
+})();
+document.querySelectorAll(".keys button").forEach(b=>b.onclick=()=>sendRaw("__key__ "+b.dataset.k));
+$("scrSend").onclick=()=>{const t=$("scrTxt").value;if(t){sendRaw("__type__ "+t);$("scrTxt").value=""}};
+$("scrTxt").addEventListener("keydown",e=>{if(e.key==="Enter")$("scrSend").click()});
 
-if (!URLB || !KEY) { $("setup").hidden = false; }
-else { setupMic(); connectWS(); pullSettings(); pollReply(); addMsg("Vanakkam boss! Sollunga.", "jv"); }
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+/* ---------- tools: full access / camera / files */
+let fullOn=false,camStream=null,camTimer=null,fileBuf={};
+const fmt=s=>s>1048576?(s/1048576).toFixed(1)+" MB":Math.ceil(s/1024)+" KB";
+function onFull(d){fullOn=!!d.on;$("fullChk").checked=fullOn;$("fullTxt").textContent=fullOn?"ON":"OFF";
+  $("fullNote").textContent=d.blocked?"FULL ACCESS OFF boss - ON pannunga ("+d.blocked.replace(/_/g,"")+")":(fullOn?"ON: screen, files, camera open.":"OFF-na screen, files, camera ellam block.")}
+$("fullChk").onchange=e=>{if(e.target.checked&&!confirm("FULL ACCESS ON? PC screen, files, camera ellam open aagum."))return void(e.target.checked=false);sendRaw("__full__ "+(e.target.checked?"on":"off"))};
+function camOff(){sendRaw("__cam__ off");clearInterval(camTimer);if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$("camVid").hidden=true;$("camImg").hidden=true}
+$("camPc").onclick=()=>{camOff();$("camImg").hidden=false;sendRaw("__cam__ on");camTimer=setInterval(()=>sendRaw("__cam__ ping"),15000)};
+$("camPh").onclick=async()=>{camOff();try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:640},audio:false})}catch(e){return alert("Phone camera permission kedaikkala boss.")}
+  const v=$("camVid");v.srcObject=camStream;v.hidden=false;await v.play();const c=document.createElement("canvas");
+  camTimer=setInterval(()=>{if(!ws||ws.readyState!==1||!v.videoWidth)return;c.width=480;c.height=Math.round(480*v.videoHeight/v.videoWidth);
+    c.getContext("2d").drawImage(v,0,0,c.width,c.height);ws.send(JSON.stringify({type:"pcam",d:c.toDataURL("image/jpeg",.5).split(",")[1]}))},500)};
+$("camOff").onclick=camOff;
+function ls(p){$("fpath").value=p;sendRaw("__ls__ "+p)}
+$("fgo").onclick=()=>ls($("fpath").value.trim());
+function onLs(d){$("fpath").value=d.path||"";const L=$("flist");L.innerHTML="";
+  const add=(t,fn)=>{const b=document.createElement("button");b.className="fi";b.textContent=t;b.onclick=fn;L.appendChild(b)};
+  if(d.path)add("⬆ ..",()=>ls(d.up||""));
+  (d.items||[]).forEach(i=>add((i.d?"📁 ":"📄 ")+i.n+(i.d?"":"  "+fmt(i.s)),()=>{if(i.d)ls(i.p);else if(confirm("PC-la irundhu download: "+i.n+"?"))sendRaw("__get__ "+i.p)}))}
+function onFile(d){const f=fileBuf[d.id]||(fileBuf[d.id]={parts:[],got:0});f.parts[d.i]=d.d;f.got++;
+  if(f.got===d.n){const bin=f.parts.map(p=>Uint8Array.from(atob(p),c=>c.charCodeAt(0)));const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob(bin));a.download=d.name;a.click();delete fileBuf[d.id]}}
+$("fup").onclick=()=>$("fin").click();
+$("fin").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>25*1048576)return alert("25 MB-ku mela vendaam boss.");
+  const C=180*1024,n=Math.max(1,Math.ceil(f.size/C)),id=Date.now();
+  for(let i=0;i<n;i++){const b=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(",")[1]);fr.readAsDataURL(f.slice(i*C,(i+1)*C))});
+    while(ws.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,100));
+    ws.send(JSON.stringify({type:"put",id,name:f.name,i,n,d:b}))}
+  alert("Anuppiyaachu. PC: Downloads\\JARVIS_Received")};
+
+/* ---------- tabs / wiring */
+function showView(v){
+  if(view==="tools"&&v!=="tools")camOff();
+  if(view==="scr"&&v!=="scr")screenOff();
+  view=v;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  $("v_talk").classList.toggle("on",v==="talk");$("ctlview").classList.toggle("on",v==="ctl");$("v_scr").classList.toggle("on",v==="scr");$("v_tools").classList.toggle("on",v==="tools");
+  if(v==="scr"){lastFrame=0;$("scrmsg").hidden=false;$("scrmsg").textContent="PC screen connect aagudhu...";screenOn()}
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showView(b.dataset.v));
+$("btnSend").onclick=()=>send($("txt").value);
+$("txt").addEventListener("keydown",e=>{if(e.key==="Enter")send($("txt").value)});
+document.querySelectorAll("#chips button,#apps button,#ctl button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.confirm&&!confirm(b.dataset.confirm))return;
+  addMsg(b.dataset.c,"me");sendRaw(b.dataset.c);showView("talk");
+});
+$("btnSettings").onclick=()=>{$("settingsCard").hidden=!$("settingsCard").hidden};
+["sMic","sReply","sAsk"].forEach(id=>$(id).onchange=pushSettings);
+$("sLang").value=LS.get("jv_lang","ta-IN");
+$("sLang").onchange=()=>LS.set("jv_lang",$("sLang").value);
+$("btnSave").onclick=()=>{URLB=$("inUrl").value.trim();KEY=$("inKey").value.trim();LS.set("jv_url",URLB);LS.set("jv_key",KEY);location.reload()};
+$("btnReset").onclick=()=>{LS.set("jv_url","");LS.set("jv_key","");location.reload()};
+
+if(!URLB||!KEY){$("setup").hidden=false}
+else{setupMic();connectWS();pullSettings();pollReply();applySettingsUI();addMsg("Vanakkam boss! Mic orb-ah thottu pesunga, illa type pannunga.","jv")}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
